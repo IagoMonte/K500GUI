@@ -1,0 +1,30 @@
+{
+  "format": "k500gui-livemode",
+  "version": 1,
+  "name": "Espada azul",
+  "fps": 30,
+  "duration": 8,
+  "layers": [
+    {
+      "type": "formula",
+      "name": "rgb",
+      "blend": "over",
+      "opacity": 1,
+      "code": "return hsv(360 * fract(x * 0.9 + y * 0.2 - t / 8), 1, 0.62 + 0.3 * sin(2 * PI * (x * 1.2 - t / 4)));"
+    },
+    {
+      "type": "formula",
+      "name": "halo azul",
+      "blend": "add",
+      "opacity": 1,
+      "code": "const c = floor(u) - 2, r = row - 1; const inside = c >= 0 && c <= 10 && r >= 0 && r <= 2; if (inside) return null; const dx = c < 0 ? -c : c > 10 ? c - 10 : 0, dy = r < 0 ? -r : r > 2 ? r - 2 : 0; const d = hypot(dx, dy); if (d > 1.7) return null;\nconst k = (1.7 - d) / 1.7 * (0.5 + 0.35 * sin(2 * PI * (t * 2 + c * 0.21 + row * 0.37))); return [0, 90 * k, 255 * k];"
+    },
+    {
+      "type": "formula",
+      "name": "espada",
+      "blend": "over",
+      "opacity": 1,
+      "code": "const c = floor(u) - 2, r = row - 1; const inside = c >= 0 && c <= 10 && r >= 0 && r <= 2; if (!inside) return null;\nconst S = [\"...GBBBBB..\",\"PHHGBBBBBBT\",\"...GBBBBB..\"]; const ch = S[r][c];\nif (ch === '.') return [0, 4, 26];\nif (ch === 'P') { const g = 0.65 + 0.35 * sin(2 * PI * t / 2); return [20 + 30 * g, 70 + 70 * g, 255]; }\nif (ch === 'H') return [34 + 8 * sin(2 * PI * t / 4), 46, 104];\nif (ch === 'G') return [190 + 30 * sin(2 * PI * (t / 2 + c * 0.1)), 210, 255];\nconst stops = [[0, [0, 8, 70]], [0.35, [10, 40, 230]], [0.65, [0, 150, 255]], [0.9, [110, 225, 255]], [1.1, [235, 252, 255]]];\nconst ramp = (h) => { for (let q = 1; q < stops.length; q++) if (h <= stops[q][0]) { const a = stops[q - 1], b = stops[q]; return mix(a[1], b[1], (h - a[0]) / (b[0] - a[0])); } return stops[stops.length - 1][1]; };\nconst wave = 0.5 + 0.5 * sin(2 * PI * (t * 2 - c * 0.35));                 // energia que corre do cabo para a ponta\nconst flick = hash(i * 3.1 + (floor(t * 8) % 64));                          // chama tremendo (64 passos = 8 s)\nlet heat = 0.98 - 0.5 * abs(r - 1) + 0.32 * (wave - 0.5) + 0.3 * (flick - 0.5) + (ch === 'T' ? 0.2 : 0);\nreturn ramp(clamp(heat, 0, 1.1));"
+    }
+  ]
+}

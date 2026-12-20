@@ -1,0 +1,23 @@
+{
+  "format": "k500gui-livemode",
+  "version": 1,
+  "name": "Espada azul em chamas",
+  "fps": 30,
+  "duration": 8,
+  "layers": [
+    {
+      "type": "formula",
+      "name": "fogo",
+      "blend": "over",
+      "opacity": 1,
+      "code": "const stops = [[0, [170, 18, 0]], [0.3, [240, 55, 0]], [0.6, [255, 105, 0]], [0.85, [255, 150, 0]], [1.05, [255, 185, 20]]];\nconst ramp = (h) => { for (let q = 1; q < stops.length; q++) if (h <= stops[q][0]) { const a = stops[q - 1], b = stops[q]; return mix(a[1], b[1], (h - a[0]) / (b[0] - a[0])); } return stops[stops.length - 1][1]; };\nconst wave = 0.5 + 0.5 * sin(2 * PI * (t * 2 + u * 0.35 - row * 0.6));          // as chamas sobem\nconst flick = hash(i * 3.1 + (floor(t * 8) % 64));                                // tremor (64 passos = 8 s)\nconst heat = 0.42 + 0.08 * row + 0.3 * (wave - 0.5) + 0.34 * (flick - 0.5);\nconst c = ramp(clamp(heat, 0, 1.05));\nconst d = hypot(u - 3.3, row - 2), k = d < 3 ? 0.28 + 0.72 * d / 3 : 1;           // brasa fraca em volta do cabo, para a madeira aparecer\nreturn [c[0] * k, c[1] * k, c[2] * k];"
+    },
+    {
+      "type": "formula",
+      "name": "espada",
+      "blend": "over",
+      "opacity": 1,
+      "code": "const A = {A: 'pomo', S: 'madeira', D: 'madeira', R: 'guarda', F: 'guarda', V: 'guarda'};\nfor (const k of ['G', 'H', 'J', 'K', 'L', ';', \"'\"]) A[k] = 'lamina';\nconst TOP = ['T', 'Y', 'U', 'I', 'O'], BOT = ['B', 'N', 'M', ',', '.'];\nTOP.forEach((k, q) => { A[k] = 'cima' + q; }); BOT.forEach((k, q) => { A[k] = 'baixo' + q; });\nconst g = A[id]; if (!g) return null;                                              // o resto fica com o fogo\nif (g === 'pomo') return [15, 80, 255];\nif (g === 'madeira') return id === 'D' ? [215, 170, 0] : [225, 135, 14];   // o D fica colado na guarda branca: mais amarelo para a luz branca não deixá-lo rosa\nif (g === 'guarda') return [255, 255, 255];\nif (g === 'lamina') return [0, 70, 255];\n// brilho: azul-céu a ciano (matiz 188 a 208, a lâmina é 223), sempre saturado (nunca branco), onda que corre pelas teclas\nconst up = g.startsWith('cima'), q = +g.slice(-1);\nconst p = 0.5 + 0.5 * sin(2 * PI * (t / 2 + (up ? -q : q) * 0.16));\nreturn hsv(198 + 10 * sin(2 * PI * (t / 4 + q * 0.12)), 0.9, 0.55 + 0.45 * p);"
+    }
+  ]
+}

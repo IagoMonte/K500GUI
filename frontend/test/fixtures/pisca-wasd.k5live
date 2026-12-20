@@ -1,0 +1,21 @@
+{
+  "format": "k500gui-livemode",
+  "version": 1,
+  "name": "WASD respirando",
+  "fps": 30,
+  "duration": 2,
+  "layers": [
+    {
+      "type": "frames",
+      "name": "wasd",
+      "blend": "over",
+      "opacity": 1,
+      "interp": "linear",
+      "frames": [
+        {"t": 0, "keys": {"W": "#000000", "A": "#000000", "S": "#000000", "D": "#000000"}},
+        {"t": 1, "keys": {"W": "#ff3b30", "A": "#0a84ff", "S": "#34c759", "D": "#ffd60a"}},
+        {"t": 2, "keys": {"W": "#000000", "A": "#000000", "S": "#000000", "D": "#000000"}}
+      ]
+    }
+  ]
+}

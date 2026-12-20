@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>K500GUI</title>
+</head>
+<body>
+<div class="flex min-h-screen flex-col bg-win">
+    <div id="tabs" class="flex min-w-0 items-end gap-0.5 border-b border-line px-3 pt-2.5"></div>
+    <!-- janela pequena: abas do perfil no lugar da rolagem (compact.js) -->
+    <div id="profTabs" role="group" aria-label="Seções do perfil" class="hidden gap-1 border-b border-line bg-panel px-3 py-1.5">
+        <button data-ptab-btn="keyboard" class="ctab">Teclado</button><button data-ptab-btn="macros" class="ctab">Macros</button><button data-ptab-btn="luz" class="ctab">Luz</button>
+    </div>
+
+    <div id="profileView" class="grid min-h-[420px] flex-1 grid-cols-[260px_1fr] max-[760px]:grid-cols-1">
+        <aside class="flex flex-col border-r border-line bg-panel max-[760px]:border-r-0 max-[760px]:border-b">
+            <div class="flex items-center justify-between px-3.5 py-3 text-[12px] font-semibold uppercase tracking-[.06em] text-muted">
+                Macros <button id="newMacro" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] normal-case tracking-normal text-ink">+ Nova</button>
+            </div>
+            <ul id="macroList" aria-label="Macros" class="m-0 grow list-none overflow-auto px-2 max-[760px]:max-h-[220px] min-[761px]:h-0 min-[761px]:min-h-[120px]"></ul>
+            <div id="macroDetail" class="border-t border-line px-3.5 py-3 text-[13px]"></div>
+        </aside>
+
+        <section class="flex min-w-0 flex-col gap-3 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+                <span class="text-[12px] font-semibold uppercase tracking-[.06em] text-muted">Teclado</span>
+                <div class="flex items-center gap-2.5">
+                    <button id="actionsToggle" title="Funções para a tecla: arraste até ela, ou selecione teclas e clique. Com uma tecla selecionada, apertar outra a remapeia (Esc cancela)" aria-controls="actionsPanel" aria-expanded="false" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink">Funções ▾</button>
+                    <span class="text-[12px] text-muted">Modelo</span><div id="sizeSeg" title="Tamanho físico do seu teclado (60% = sem teclado numérico nem setas)" class="inline-flex overflow-hidden rounded-lg border border-line bg-input"></div>
+                </div>
+            </div>
+            <div class="flex w-full items-start justify-center overflow-hidden" id="kbWrap" title="Clique numa tecla para mudar o que ela faz ou a cor dela. Shift ou Ctrl + clique seleciona várias." role="group" aria-label="Teclado"><div id="kb" class="flex w-max origin-top shrink-0 gap-3.5 rounded-[10px] border border-black bg-[#111317] p-3.5"></div></div>
+            <div id="actionsPanel" class="hidden flex-col gap-2.5 rounded-lg border border-line bg-panel p-3"></div>
+            <div id="keyInfo" class="fixed z-10 hidden min-w-[220px] flex-col gap-2 rounded-lg border border-line bg-panel p-2.5 text-[13px] shadow-[0_8px_24px_rgba(0,0,0,.3)] before:absolute before:-top-1.5 before:left-[var(--ax,20px)] before:size-2.5 before:rotate-45 before:border-t before:border-l before:border-line before:bg-panel before:content-['']"></div>
+        </section>
+    </div>
+
+    <div id="liveView" style="display:none" class="min-h-0 flex-col">
+        <!-- barra do serviço (sempre visível) -->
+        <div class="flex flex-wrap items-center gap-3 border-b border-line bg-panel px-3 py-1.5" id="liveTop">
+            <div id="liveDevice" class="flex min-w-0 flex-1 flex-wrap items-center gap-3">
+                <button id="liveSend" class="cursor-pointer rounded-md border border-accent bg-accent px-3 py-[3px] text-[12px] font-semibold text-on-accent disabled:cursor-default disabled:opacity-40" title="Traduz o modo para o teclado e toca em loop pelo serviço da bandeja">Enviar ao teclado</button>
+                <button id="liveStopKb" class="cursor-pointer rounded-md border border-line bg-input px-3 py-[3px] text-[12px] text-ink disabled:cursor-default disabled:opacity-40" title="Para o live e devolve o teclado ao perfil gravado">Parar no teclado</button>
+                <span id="liveSvc" role="status" aria-live="polite" class="min-w-0 flex-1 text-[12px] text-muted"></span>
+            </div>
+        </div>
+        <div id="liveTabs" role="group" aria-label="Seções do Live mode" class="hidden gap-1 border-b border-line bg-panel px-3 py-1.5">
+            <button data-ltab-btn="preview" class="ctab">Preview</button><button data-ltab-btn="edit" class="ctab">Editar</button><button data-ltab-btn="timeline" class="ctab">Timeline</button><button data-ltab-btn="gallery" class="ctab">Galeria</button>
+        </div>
+        <div id="liveMain" class="flex min-h-0 flex-1">
+            <!-- esquerda: galeria e arquivo -->
+            <aside id="livePanelL" class="flex min-h-0 shrink-0 flex-col gap-2 bg-panel p-3" style="width:var(--wL,240px)">
+                <div class="flex flex-wrap items-center justify-between gap-1.5 text-[12px] font-semibold uppercase tracking-[.06em] text-muted">Galeria</div>
+                <div class="flex flex-wrap gap-1.5 text-[12px]"><span class="flex flex-wrap gap-1.5 normal-case tracking-normal">
+                    <label class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] font-normal text-ink focus-within:outline focus-within:outline-2 focus-within:outline-white">Enviar arquivo<input id="liveFile" type="file" accept=".k5live,.json,application/json,text/plain" class="sr-only"></label>
+                    <button id="liveNew" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] font-normal text-ink" title="Começa uma animação limpa, com uma camada de quadros vazia">Nova</button>
+                    <button id="liveSave" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] font-normal text-ink" title="Salva na galeria com o nome do campo &quot;name&quot;">Salvar</button>
+                    <button id="liveCopy" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] font-normal text-ink">Copiar</button>
+                </span></div>
+                <div id="liveGallery" class="grid min-h-0 flex-1 grid-cols-2 content-start gap-1.5 overflow-auto"></div>
+            </aside>
+            <div data-split="L" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Largura da galeria" class="w-[5px] shrink-0 cursor-col-resize bg-line/60 hover:bg-accent focus-visible:bg-accent"></div>
+            <!-- centro: preview -->
+            <section id="livePreview" class="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-auto p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2.5">
+                <span class="min-w-0 text-[12px] font-semibold uppercase tracking-[.06em] text-muted [overflow-wrap:anywhere]"><span class="max-[1100px]:hidden">Preview do live mode </span><span id="liveName" class="normal-case tracking-normal text-ink"></span></span>
+                <span id="liveStatus" role="status" aria-live="polite" class="text-[12px] text-muted"></span>
+            </div>
+                <div class="flex w-full items-start justify-center overflow-hidden" id="liveKbWrap"><div id="liveKb" class="flex w-max origin-top shrink-0 gap-3.5 rounded-[10px] border border-black bg-[#111317] p-3.5"></div></div>
+                <div class="flex flex-wrap items-center gap-3 rounded-lg border border-line bg-panel px-3 py-2.5">
+                <button id="livePlay" class="w-[88px] cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink">Pausar</button>
+                <input type="range" id="liveTime" aria-label="Posição no loop" min="0" max="1000" step="1" value="0" class="m-0 min-w-[160px] flex-1 accent-accent">
+                <span id="liveClock" class="w-[110px] text-right font-mono text-[12px] text-muted"></span>
+                <label class="flex items-center gap-1.5 text-[12px] text-muted">Velocidade
+                    <select id="liveSpeed" class="rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink">
+                        <option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+                    </select>
+                </label>
+            </div>
+                <div id="liveErrors" role="alert" style="display:none" class="flex-col gap-1.5 rounded-lg border border-danger bg-panel p-3 font-mono text-[12px] text-danger"></div>
+            </section>
+            <div data-split="R" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Largura do inspetor" class="w-[5px] shrink-0 cursor-col-resize bg-line/60 hover:bg-accent focus-visible:bg-accent"></div>
+            <!-- direita: inspetor -->
+            <aside id="livePanelR" class="flex min-h-0 shrink-0 flex-col bg-panel" style="width:var(--wR,400px)">
+                <div role="tablist" class="flex gap-0.5 border-b border-line px-2 pt-2" id="inspTabs">
+                    <button role="tab" data-insp="edit" class="cursor-pointer rounded-t-md border border-b-0 border-line px-3 py-1.5 text-[12px]">Pintar</button>
+                    <button role="tab" data-insp="layer" class="cursor-pointer rounded-t-md border border-b-0 border-line px-3 py-1.5 text-[12px]">Layer</button>
+                    <button role="tab" data-insp="file" class="cursor-pointer rounded-t-md border border-b-0 border-line px-3 py-1.5 text-[12px]">Arquivo</button>
+                </div>
+                <div data-pane="edit" class="flex min-h-0 flex-1 flex-col gap-3 overflow-auto p-3">
+                    <div id="edColor" data-fold class="flex flex-col gap-2.5 rounded-lg border border-line bg-panel p-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] text-muted">
+                    <span class="font-semibold uppercase tracking-[.06em]">Cor · <span id="edTarget" class="normal-case tracking-normal text-accent"></span></span>
+                    <span class="flex gap-1.5"><button id="edSelAll" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink disabled:cursor-default disabled:opacity-40">Selecionar todas</button><button id="edSelNone" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink disabled:cursor-default disabled:opacity-40">Limpar seleção</button></span>
+                </div>
+                <div class="flex flex-wrap items-center gap-3 text-[12px] text-muted">
+                    <div id="edSwatches" class="flex items-center gap-1.5"></div>
+                    <input id="edPicker" type="color" value="#ff3b30" class="h-[26px] w-[34px] cursor-pointer rounded-md border border-line bg-input p-0.5" title="Cor livre" aria-label="Cor livre">
+                    <label class="flex items-center gap-1.5">Brilho <input id="edBri" type="range" min="0" max="100" step="1" value="100" class="m-0 w-[120px] accent-accent"> <span id="edBriV" class="w-[34px] text-ink">100%</span></label>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 text-[12px] text-muted">
+                    <button id="edFill" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink disabled:cursor-default disabled:opacity-40">Preencher todas</button>
+                    <button id="edOff" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink disabled:cursor-default disabled:opacity-40" title="Pinta de preto (LED apagado) nas teclas selecionadas">Apagar selecionadas</button>
+                    <button id="edClear" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink disabled:cursor-default disabled:opacity-40" title="Tira a cor própria das teclas selecionadas neste quadro: voltam a ser interpoladas entre os quadros vizinhos">Voltar a interpolar</button>
+                </div>
+            </div>
+                    <div id="edGrad" data-fold class="flex flex-col gap-2.5 rounded-lg border border-line bg-panel p-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] text-muted">
+                    <span class="font-semibold uppercase tracking-[.06em]">Gradiente · <span id="edGradTarget" class="normal-case tracking-normal text-accent"></span></span>
+                </div>
+                <div class="flex flex-wrap items-start gap-x-6 gap-y-3 text-[12px] text-muted">
+                    <div class="min-w-[260px] flex-1" title="Clique na barra para adicionar uma parada; arraste uma parada para movê-la">
+                        <div id="edGradBar" class="relative h-[46px] select-none">
+                            <div id="edGradStrip" class="absolute inset-x-[9px] top-0 h-[22px] cursor-copy rounded-md border border-line"></div>
+                            <div id="edGradStops" class="absolute inset-x-[9px] top-[24px] h-[22px]"></div>
+                        </div>
+                    </div>
+                    <label class="flex flex-wrap items-center gap-2">Ângulo
+                        <span id="edGradArrow" class="inline-block w-4 text-center text-[14px] text-ink" aria-hidden="true">→</span>
+                        <input id="edGradAngle" type="range" min="0" max="359" step="1" value="0" class="m-0 w-[130px] min-w-0 shrink accent-accent">
+                        <span class="flex items-center gap-0.5"><input id="edGradAngleN" type="number" min="0" max="359" step="1" value="0" class="w-[56px] rounded-md border border-line bg-input px-1.5 py-[3px] text-right text-[12px] text-ink" aria-label="Ângulo em graus">°</span>
+                    </label>
+                    <label class="flex items-center gap-2">Brilho
+                        <input id="edGradBri" type="range" min="0" max="100" step="1" value="100" class="m-0 w-[110px] accent-accent" title="Escurece as cores do gradiente (independente do brilho do cartão Cor)">
+                        <span id="edGradBriV" class="w-[38px] text-right text-ink">100%</span>
+                    </label>
+                    <div class="flex flex-wrap items-center gap-2">Movimento
+                        <select id="edGradMotion" aria-label="Movimento do gradiente" class="rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink" title="Parado pinta só o quadro atual; Deslizar e Girar geram a animação inteira do loop">
+                            <option value="none">Parado</option><option value="slide">Deslizar</option><option value="rotate">Girar</option>
+                        </select>
+                        <label class="flex items-center gap-1">Ciclos <input id="edGradCycles" type="number" min="1" max="4" step="1" value="1" class="w-[48px] rounded-md border border-line bg-input px-1.5 py-[3px] text-right text-[12px] text-ink disabled:opacity-40" title="Quantas vezes anda no loop"></label>
+                        <label class="flex items-center gap-1"><input id="edGradRev" type="checkbox" class="accent-accent disabled:opacity-40"> Inverter</label>
+                    </div>
+                    <div class="flex items-center gap-2">Parada
+                        <input id="edGradColor" type="color" value="#ff3b30" class="h-[24px] w-[34px] cursor-pointer rounded-md border border-line bg-input p-0.5" title="Cor da parada selecionada" aria-label="Cor da parada selecionada">
+                        <button id="edGradDel" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink disabled:cursor-default disabled:opacity-40" title="Tira a parada selecionada (o gradiente precisa de pelo menos duas)">Remover parada</button>
+                    </div>
+                </div>
+            </div>
+                    <div id="edFrameTools" data-fold class="flex flex-col gap-2.5 rounded-lg border border-line bg-panel p-3">
+                        <div class="flex items-center justify-between text-[12px] font-semibold uppercase tracking-[.06em] text-muted"><span>Preencher e transição</span></div>
+                        <div class="flex flex-wrap items-center gap-2 text-[12px] text-muted"><span class="w-[68px]">Preencher</span><span class="flex items-center gap-1" title="Quantos quadros (no total) o Preencher cria quando esta layer já é a maior. Se ela tem menos quadros que a maior layer, o Preencher a iguala à maior e este campo não vale"><input id="edFillN" type="number" min="1" max="60" step="1" value="4" class="w-[52px] rounded-md border border-line bg-input px-1.5 py-[3px] text-right text-[12px] text-ink" aria-label="Quantidade de quadros do Preencher"><button id="edFillFrames" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink disabled:cursor-default disabled:opacity-40" title="Por padrão IGUALA esta layer à maior: ela passa a ter os mesmos quadros nos mesmos instantes (a mesma duração), com a animação dela esticada ou comprimida para caber. Se já é a maior, interpola: cria a quantidade do campo entre os quadros selecionados (ou entre o quadro e o próximo; o último interpola de volta até o primeiro). A animação não muda, só vira quadros editáveis">Preencher</button></span></div>
+                        <div class="flex flex-wrap items-center gap-2 text-[12px] text-muted"><span class="w-[68px]">Transição</span><span class="flex items-center gap-1" title="Transição entre quadros: preenche o intervalo entre os quadros selecionados (2 ou mais: cada par; um só: dele até o próximo, e o último volta ao primeiro) com N quadros do tipo escolhido. A ponta é o que a layer mostra naquele quadro">
+                        <select id="edTransType" class="rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink" aria-label="Tipo de transição"></select>
+                        <input data-trans-angle id="edTransAngle" type="number" min="0" max="359" step="1" value="0" class="hidden w-[56px] rounded-md border border-line bg-input px-1.5 py-[3px] text-right text-[12px] text-ink" aria-label="Direção da varredura em graus" title="Direção da varredura: 0° esquerda→direita, 90° cima→baixo, 180° direita→esquerda">
+                        <span data-trans-angle class="hidden text-muted">°</span>
+                        <input id="edTransN" type="number" min="1" max="60" step="1" value="6" class="w-[52px] rounded-md border border-line bg-input px-1.5 py-[3px] text-right text-[12px] text-ink" aria-label="Quadros por transição" title="Quantos quadros novos em cada intervalo">
+                        <span class="text-muted">quadros</span>
+                        <button id="edTransition" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink disabled:cursor-default disabled:opacity-40">Transição</button>
+                    </span></div>
+                    </div>
+                </div>
+                                <div data-pane="layer" class="flex min-h-0 flex-1 flex-col gap-3 overflow-auto p-3" style="display:none">
+                    <div class="text-[12px] font-semibold uppercase tracking-[.06em] text-muted">Layer · <span id="edPropTitle" class="normal-case tracking-normal text-accent"></span></div>
+                    <label class="flex flex-col gap-1 text-[12px] text-muted">Nome<input id="edPropName" maxlength="40" class="rounded-md border border-line bg-input px-2 py-[5px] text-[12px] text-ink" autocomplete="off"></label>
+                    <div class="text-[12px] text-muted">Tipo <span id="edPropType" class="text-ink"></span></div>
+                    <label class="flex flex-col gap-1 text-[12px] text-muted">Mistura
+                        <select id="edPropBlend" class="rounded-md border border-line bg-input px-2 py-[5px] text-[12px] text-ink" title="Como esta layer se mistura com as de baixo: over cobre pela opacidade, add soma a luz, max fica com o maior valor"><option value="over">over (cobre)</option><option value="add">add (soma luz)</option><option value="max">max (o maior)</option></select>
+                    </label>
+                    <label class="flex flex-col gap-1 text-[12px] text-muted">Opacidade <span id="edPropOpv" class="text-ink"></span>
+                        <input id="edPropOpacity" type="range" min="0" max="100" step="1" class="m-0 w-full accent-accent">
+                    </label>
+                    <div id="edPropInterpBox" class="flex flex-col gap-1 text-[12px] text-muted"><span>Interpolação
+                            <select id="edInterp" aria-label="Interpolação" class="rounded-md border border-line bg-input px-2 py-[5px] text-[12px] text-ink"><option value="linear">linear</option><option value="hold">segurar</option></select>
+                        </span></div>
+                </div>
+                <div data-pane="file" class="flex min-h-0 flex-1 flex-col gap-2 p-3" style="display:none">
+                                        <div class="grid grid-cols-2 gap-2 text-[12px] text-muted">
+                        <label class="col-span-2 flex flex-col gap-1">Nome do modo<input id="edModeName" class="rounded-md border border-line bg-input px-2 py-[5px] text-[12px] text-ink" autocomplete="off"></label>
+                        <label class="flex flex-col gap-1">FPS<input id="edModeFps" type="number" min="1" max="240" step="1" class="rounded-md border border-line bg-input px-2 py-[5px] text-[12px] text-ink"></label>
+                        <div class="flex flex-col gap-1"><span>Loop<input id="edDuration" aria-label="Duração do loop em segundos" type="number" min="0.1" step="0.25" class="w-full rounded-md border border-line bg-input px-2 py-[5px] text-[12px] text-ink"> s</span></div>
+                    </div>
+                    <textarea id="liveText" aria-label="Conteúdo do arquivo .k5live" spellcheck="false" class="min-h-[200px] w-full flex-1 resize-none rounded-md border border-line bg-input p-2.5 font-mono text-[12px] leading-[1.5] text-ink"></textarea>
+                    <p class="m-0 text-[12px] text-ink">A fórmula roda no app: só use arquivos de quem você confia.</p>
+                </div>
+            </aside>
+        </div>
+        <div data-split="B" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Altura da timeline" class="h-[5px] shrink-0 cursor-row-resize bg-line/60 hover:bg-accent focus-visible:bg-accent"></div>
+        <!-- embaixo: timeline (layers e quadros) -->
+        <section id="liveTimeline" class="flex min-h-0 shrink-0 flex-col bg-panel" style="height:var(--hB,300px)">
+            <div id="tlBar" class="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-3 py-1.5 text-[12px] text-muted">
+                <div id="edControls" class="flex flex-wrap items-center gap-1.5 text-[12px] text-muted">
+                    <button id="edPrev" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink disabled:cursor-default disabled:opacity-40" title="Quadro anterior" aria-label="Quadro anterior">◀</button>
+                    <span id="edIdx" class="min-w-[84px] text-center text-ink"></span>
+                    <button id="edNext" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink disabled:cursor-default disabled:opacity-40" title="Próximo quadro" aria-label="Próximo quadro">▶</button>
+                    <label class="ml-1 flex items-center gap-1">Tempo <input id="edTime" type="number" min="0" step="0.05" class="w-[72px] rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink"> s</label>
+                    <button id="edNew" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink disabled:cursor-default disabled:opacity-40" title="Cria um quadro depois deste, já com o que a camada mostra naquele instante">Novo quadro</button>
+                    <button id="edDup" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink disabled:cursor-default disabled:opacity-40" title="Duplica o quadro. Com vários selecionados (Shift/Ctrl+clique nas miniaturas), repete o padrão: copia o bloco logo depois da seleção">Duplicar</button>
+                    
+                    
+                    <button id="edDel" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink disabled:cursor-default disabled:opacity-40">Excluir</button>
+                    <button id="edCopy" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink disabled:cursor-default disabled:opacity-40" title="Copia as cores deste quadro">Copiar cores</button>
+                    <button id="edPaste" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink disabled:cursor-default disabled:opacity-40" title="Cola as cores copiadas neste quadro">Colar cores</button>
+                </div>
+                <span class="flex items-center gap-1.5"><button id="edUndo" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink disabled:cursor-default disabled:opacity-40" title="Desfazer (Ctrl+Z)">Desfazer</button><button id="edRedo" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink disabled:cursor-default disabled:opacity-40" title="Refazer (Ctrl+Y)">Refazer</button></span>
+                <span class="ml-auto flex items-center gap-1.5" title="Zoom da timeline (Ctrl+roda do mouse)">
+                    <button id="tlZoomOut" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink disabled:cursor-default disabled:opacity-40" aria-label="Diminuir o zoom">−</button>
+                    <button id="tlFit" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink disabled:cursor-default disabled:opacity-40" title="Cabe o loop inteiro na largura">Ajustar</button>
+                    <button id="tlZoomIn" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink disabled:cursor-default disabled:opacity-40" aria-label="Aumentar o zoom">+</button>
+                    <span id="tlZoomV" class="sr-only"></span>
+                </span>
+            </div>
+            <div id="tlScroll" class="relative min-h-0 flex-1 overflow-auto">
+                <div id="tlGrid" class="grid" style="grid-template-columns:250px minmax(var(--tlW,800px),1fr);width:max-content;min-width:100%">
+                    <div id="edLayers" class="sticky left-0 top-0 z-30 flex h-[28px] items-center justify-between gap-2 border-b border-r border-line bg-panel px-2 text-[12px] text-muted" title="A de cima da lista é a de cima da pilha. Cada layer lembra as teclas selecionadas nela. Clique para editar, duplo clique renomeia, arraste ⠿ (ou Alt+↑/↓) reordena. Solo só vale no preview.">
+                        <span class="truncate font-semibold uppercase tracking-[.06em]">Layers <span id="edLayerSolo" class="normal-case tracking-normal text-accent"></span></span>
+                        <button id="edLayerNew" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink disabled:cursor-default disabled:opacity-40" title="Cria uma layer de quadros vazia no topo da pilha">+ Nova</button>
+                    </div>
+                    <div id="tlRuler" class="sticky top-0 z-20 h-[28px] cursor-ew-resize select-none border-b border-line bg-panel"></div>
+                    <div id="edLayerList" class="sticky left-0 z-10 flex flex-col border-r border-line bg-panel" role="list"></div>
+                    <div id="tlLanes" class="relative"><div id="tlPlayhead" class="pointer-events-none absolute bottom-0 z-30 w-px bg-accent" style="top:-28px"><span class="absolute left-1/2 top-0 size-0 -translate-x-1/2 border-x-[5px] border-t-[7px] border-x-transparent border-t-accent"></span></div></div>
+                </div>
+            </div>
+            <div id="edFrames" class="flex shrink-0 flex-col gap-1.5 border-t border-line px-3 py-2">
+                <div class="flex items-center justify-between text-[12px] font-semibold uppercase tracking-[.06em] text-muted"><span>Quadros <span id="edLayerName" class="normal-case tracking-normal text-ink"></span></span></div>
+                <div id="edEmpty" style="display:none" class="flex items-center gap-2 text-[12px] text-muted"><span id="edEmptyMsg">Este arquivo não tem camada de quadros.</span> <button id="edCreate" class="cursor-pointer rounded-md border border-accent bg-accent px-2 py-[3px] text-[12px] font-semibold text-on-accent">Criar camada de quadros</button></div>
+                <div id="edStrip" class="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]"></div>
+            </div>
+        </section>
+    </div>
+
+    <div id="ledBar" class="z-20 flex max-[900px]:sticky max-[900px]:bottom-0 flex-wrap items-end gap-x-5 gap-y-5 border-t border-line bg-panel px-4 py-3 max-[900px]:gap-x-3 max-[900px]:gap-y-2 max-[900px]:py-2">
+        <div id="ledControls" class="contents">
+        <label class="flex flex-col gap-1 text-[12px] text-muted">Modo de LED
+            <select id="ledMode" class="w-[230px] max-[900px]:w-[170px] rounded-md border border-line bg-input px-2 py-[5px] text-[12px] text-ink">
+            </select>
+        </label>
+        <div class="flex flex-col gap-1 text-[12px] text-muted"><span>Cor · <span id="colorLbl"></span></span>
+            <div class="flex flex-wrap items-center gap-1.5"><div id="swatches" class="flex items-center gap-1.5"></div><button id="resetOwn" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink"></button></div>
+        </div>
+        <label class="flex flex-col gap-1 text-[12px] text-muted">Brilho <span class="text-ink" id="briV"></span>
+            <input type="range" id="bri" min="1" max="4" step="1" class="m-0.5 w-[140px] accent-accent max-[900px]:w-[100px]">
+        </label>
+        <label class="flex flex-col gap-1 text-[12px] text-muted">Velocidade <span class="text-ink" id="spdV"></span>
+            <input type="range" id="spd" min="0" max="4" step="1" class="m-0.5 w-[140px] accent-accent max-[900px]:w-[100px]">
+        </label>
+        </div>
+        <div id="actionBar" class="ml-auto flex gap-2 max-[760px]:ml-0 max-[760px]:w-full max-[760px]:flex-wrap">
+            <span id="dirty" role="status" aria-live="polite" class="self-center text-[12px] text-accent"></span>
+            <button id="removeRule" class="hidden cursor-pointer self-center border-0 bg-transparent px-1 text-[12px] text-muted underline hover:text-ink" title="Apaga a permissão (regra udev) que este app instalou para falar com o teclado sem senha">Remover permissão do teclado</button>
+            <button id="reset" title="Descarta as alterações deste perfil e volta ao último salvo" class="cursor-pointer rounded-[7px] border border-line bg-input px-[18px] py-[9px] text-ink max-[760px]:flex-1">Redefinir</button>
+            <button id="save" title="Guarda o perfil no computador, sem mexer no teclado" class="cursor-pointer rounded-[7px] border border-line bg-input px-[18px] py-[9px] text-ink disabled:cursor-default disabled:opacity-50 max-[760px]:flex-1">Salvar</button>
+            <button id="apply" class="cursor-pointer rounded-[7px] border border-line bg-input px-[18px] py-[9px] text-ink max-[760px]:flex-1" title="Manda o perfil ao teclado agora, sem guardar no computador">Aplicar</button>
+            <button id="applySave" title="Guarda o perfil no computador e manda ao teclado" class="cursor-pointer rounded-[7px] border border-accent bg-accent px-[18px] py-[9px] font-semibold text-on-accent max-[760px]:flex-1">Aplicar e salvar</button>
+        </div>
+    </div>
+</div>
+<div id="macroModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="mmTitle">
+    <div class="flex max-h-full w-full max-w-[640px] flex-col gap-3 overflow-auto rounded-lg border border-line bg-panel p-5 shadow-2xl">
+        <h2 id="mmTitle" class="m-0 text-[15px] font-semibold text-ink">Editar macro</h2>
+        <div class="flex items-end gap-2.5">
+            <label class="flex min-w-0 grow flex-col gap-1 text-[12px] font-semibold uppercase tracking-[.06em] text-muted">Nome
+                <input id="mmName" maxlength="40" class="rounded-md border border-line bg-input px-2 py-[5px] text-[13px] font-normal normal-case tracking-normal text-ink"/>
+            </label>
+            <label class="flex w-[90px] flex-col gap-1 text-[12px] font-semibold uppercase tracking-[.06em] text-muted">Ciclos
+                <input id="mmCycles" type="number" min="1" max="255" class="rounded-md border border-line bg-input px-2 py-[5px] text-[13px] font-normal text-ink"/>
+            </label>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[12px] font-semibold uppercase tracking-[.06em] text-muted">Passos <span id="mmHint" class="normal-case tracking-normal font-normal"></span></span>
+            <span id="mmInfo" class="text-[12px] text-muted"></span>
+        </div>
+        <div id="mmSteps" tabindex="0" class="max-h-[260px] min-h-[150px] overflow-auto rounded-md border border-line bg-input p-1 font-mono text-[12px] focus-visible:outline-2 focus-visible:outline-white" role="group" aria-label="Passos da macro"></div>
+        <div id="mmError" role="alert" class="hidden text-[12px] text-danger"></div>
+        <div id="mmAdd" class="flex flex-wrap items-center gap-2">
+            <select id="mmKey" aria-label="Tecla do passo" class="w-[170px] rounded-md border border-line bg-input px-2 py-[5px] text-[13px] text-ink"></select>
+            <input id="mmWait" type="number" min="0" max="45000" value="50" class="w-[80px] rounded-md border border-line bg-input px-2 py-[5px] text-[13px] text-ink" aria-label="Espera em ms"/>
+            <span class="text-[12px] text-muted">ms depois</span>
+            <button id="mmTap" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink">Tocar ↓↑</button>
+            <button id="mmDown" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink">Apertar ↓</button>
+            <button id="mmUp" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink">Soltar ↑</button>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex gap-2">
+                <button id="mmRec" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink">● Gravar</button>
+                <button id="mmClear" class="cursor-pointer rounded-md border border-line bg-input px-2 py-[3px] text-[12px] text-ink">Limpar passos</button>
+            </div>
+            <div class="flex gap-2">
+                <button id="mmSave" class="cursor-pointer rounded-[7px] border border-accent bg-accent px-[14px] py-[8px] font-semibold text-on-accent disabled:cursor-default disabled:opacity-50">Salvar macro</button>
+                <button id="mmCancel" class="cursor-pointer rounded-[7px] border border-line bg-input px-[14px] py-[8px] text-ink">Cancelar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="permModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4" role="alertdialog" aria-modal="true" aria-labelledby="permTitle" aria-describedby="permMsg">
+    <div class="flex max-h-full w-full max-w-[520px] flex-col gap-3 overflow-auto rounded-lg border border-line bg-panel p-5 shadow-2xl">
+        <h2 id="permTitle" class="m-0 text-[15px] font-semibold text-ink [overflow-wrap:anywhere]"></h2>
+        <p id="permMsg" class="m-0 whitespace-pre-line text-[13px] text-ink [overflow-wrap:anywhere]"></p>
+        <pre id="permRule" class="m-0 whitespace-pre-wrap break-all rounded-md border border-line bg-input p-3 font-mono text-[12px] leading-[1.5] text-ink"></pre>
+        <div id="permBtns" class="flex flex-wrap justify-end gap-2"></div>
+    </div>
+</div>
+<div id="toast" role="status" aria-live="polite" class="fixed bottom-5 left-1/2 -translate-x-1/2 translate-y-20 rounded-lg bg-ink px-4 py-2.5 text-[13px] text-win transition-transform duration-[250ms] motion-reduce:transition-none"></div>
+<script src="./src/main.js" type="module"></script>
+</body>
+</html>

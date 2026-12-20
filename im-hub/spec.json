@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "slug": "k500gui",
+  "title": { "pt": "K500GUI", "en": "K500GUI" },
+  "summary": {
+    "pt": "App Linux em Go e Wails que configura o teclado K500-B61: remapeia teclas, grava macros e perfis de luz e toca animações ao vivo, o que só o software do fabricante, exclusivo de Windows, fazia.",
+    "en": "Linux app in Go and Wails that configures the K500-B61 keyboard: it remaps keys, writes macros and lighting profiles and plays live animations, what only the Windows-only vendor software could do."
+  },
+  "status": "live",
+  "category": {
+    "slug": "hardware",
+    "name": { "pt": "hardware", "en": "hardware" },
+    "tagline": {
+      "pt": "Dispositivos físicos controlados por software próprio: teclado, USB e firmware.",
+      "en": "Physical devices driven by custom software: keyboard, USB and firmware."
+    },
+    "colors": ["#ffffff", "#0e0f12", "#9097a3"],
+    "fx": "circuit"
+  },
+  "stack": ["Go", "Wails", "JavaScript", "Vite", "Tailwind CSS", "libusb", "C", "D-Bus"],
+  "facts": {
+    "role": { "pt": "Desenvolvedor e engenheiro reverso", "en": "Developer and reverse engineer" },
+    "period": { "start": "2026-11", "end": "atual" },
+    "context": { "pt": "projeto pessoal", "en": "personal project" }
+  },
+  "links": [
+    { "kind": "repo", "url": "https://github.com/IagoMonte/K500GUI" }
+  ],
+  "thumbnail": "thumbnail.png",
+  "shots": [
+    { "file": "shots/01-teclado.png", "caption": { "pt": "perfil com o teclado 60%, lista de macros e controles de luz", "en": "profile with the 60% keyboard, macro list and lighting controls" }, "format": "desktop" },
+    { "file": "shots/02-tecla-popover.png", "caption": { "pt": "tecla selecionada: cor própria e ação que ela executa", "en": "selected key: its own color and the action it runs" }, "format": "desktop" },
+    { "file": "shots/03-editor-macro.png", "caption": { "pt": "editor de macro com passos, esperas em ms e limite de 124 bytes", "en": "macro editor with steps, waits in ms and the 124-byte limit" }, "format": "desktop" },
+    { "file": "shots/04-live-mode.png", "caption": { "pt": "Live mode: galeria, preview no teclado, camadas e timeline", "en": "Live mode: gallery, keyboard preview, layers and timeline" }, "format": "desktop" }
+  ],
+  "docs": [
+    { "name": "README", "file": "docs/readme.md", "file_en": "docs/readme.en.md" },
+    { "name": "ARQUITETURA", "file": "docs/arquitetura.md", "file_en": "docs/arquitetura.en.md" }
+  ]
+}
