@@ -29,7 +29,7 @@ Tests: `go test ./...`, `cd frontend && npm test` and `scripts/unit-dom.sh`. The
 - Keyboard functions that were not decoded are blocked instead of guessed.
 
 ## Next steps
-Publish the first tag-versioned release. CI/CD (unit tests and build on every push, Linux binary in Releases per tag) is already configured in `.github/workflows/`.
+Validate on more hardware variants of `258a:0049`.
 
 ## License
 GPL-3.0. libusb, statically embedded, is LGPL-2.1; the notices are in `THIRD_PARTY_NOTICES.md`.

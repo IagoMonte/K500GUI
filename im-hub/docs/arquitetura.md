@@ -1,7 +1,7 @@
 # Arquitetura
 
 ## Visão geral
-Aplicação Wails v2: backend em Go, interface em JavaScript puro (sem TypeScript) compilada pelo Vite com Tailwind v4. O frontend não fala com o USB: ele só chama métodos Go expostos pelo Wails.
+Aplicação Wails v2: backend em Go, compilada pelo Vite com Tailwind v4. O frontend não fala com o USB: ele só chama métodos Go expostos pelo Wails.
 
 ```
 Frontend (JS)  ──Wails──▶  App (Go)  ──▶  internal/hardware  ──libusb──▶  teclado

@@ -29,7 +29,7 @@ Testes: `go test ./...`, `cd frontend && npm test` e `scripts/unit-dom.sh`. Os c
 - Funções do teclado que não foram decifradas ficam bloqueadas em vez de adivinhadas.
 
 ## Próximos passos
-Publicar o primeiro release versionado por tag. O CI/CD (testes unitários e build a cada push, binário Linux em Releases por tag) já está configurado em `.github/workflows/`.
+Validar em mais variante de hardware com `258a:0049`.
 
 ## Licença
 GPL-3.0. A libusb, embutida de forma estática, é LGPL-2.1; os avisos estão em `THIRD_PARTY_NOTICES.md`.
