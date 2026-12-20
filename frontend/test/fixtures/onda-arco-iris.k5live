@@ -1,0 +1,23 @@
+{
+  "format": "k500gui-livemode",
+  "version": 1,
+  "name": "Onda de arco-íris com pulso no centro",
+  "fps": 30,
+  "duration": 4,
+  "layers": [
+    {
+      "type": "formula",
+      "name": "onda",
+      "blend": "over",
+      "opacity": 1,
+      "code": "return hsv(360 * fract(x - t * 0.25), 1, 0.35 + 0.65 * tri(x * 2 - t));"
+    },
+    {
+      "type": "formula",
+      "name": "pulso",
+      "blend": "add",
+      "opacity": 0.6,
+      "code": "const d = hypot((x - 0.5) * 15, (y - 0.5) * 4); const k = clamp(1 - Math.abs(d - (t * 6) % 9) / 1.5); return k > 0 ? [255 * k, 255 * k, 255 * k] : null;"
+    }
+  ]
+}

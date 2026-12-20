@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+/* Tokens do visual.md §2, expostos ao Tailwind com nomes semânticos
+   (bg-win, bg-panel, border-line, text-muted, bg-accent text-on-accent...). */
+@theme inline {
+    --color-bg: var(--bg);
+    --color-win: var(--win);
+    --color-panel: var(--panel);
+    --color-line: var(--line);
+    --color-ink: var(--text);
+    --color-muted: var(--muted);
+    --color-input: var(--input);
+    --color-accent: var(--accent);
+    --color-accent-soft: var(--accent-soft);
+    --color-on-accent: var(--on-accent);
+    --color-danger: var(--danger);
+    --color-key-top: var(--key-top);
+    --color-key-text: var(--key-text);
+}
+
+:root {
+    /* Tema escuro sempre (visual.md §2): não há tema claro nem leitura de prefers-color-scheme. */
+    --bg: #0e0f12; --win: #17191d; --panel: #1e2126; --line: #2c3037; --text: #e6e8ec; --muted: #9097a3;
+    --accent: #ffffff; --accent-soft: rgba(255,255,255,.1); --on-accent: #111317;
+    --key-top: #22252b; --key-text: #cfd3da; --input: #262a30; --danger: #ff6b6b;
+    color-scheme: dark;
+}
+
+@layer base {
+    body {
+        margin: 0;
+        background: var(--win);
+        color: var(--text);
+        font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    /* tabs rolam sem barra visível (visual.md §1) */
+    .no-scrollbar { scrollbar-width: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+/* Seções recolhíveis do inspetor: recolhida = só o cabeçalho (a primeira linha) aparece. */
+[data-fold][data-folded] > :not(:first-child) { display: none; }
+
+/* Foco do teclado (só depois de usar o teclado; clique de mouse não mostra anel): sem camada, vence o outline de
+   seleção das utilities. Tracejado e afastado, para não se confundir com o contorno branco contínuo de "selecionado". */
+[data-kbd] :focus-visible { outline: 2px dashed var(--accent); outline-offset: 3px; }
+[data-kbd] #mmSteps:focus-visible { outline-offset: -2px; }
+[data-kbd] #edLayerList :focus-visible, [data-kbd] #tabs :focus-visible, [data-kbd] #edStrip :focus-visible { outline-offset: -2px; }
+[data-kbd] .key.sel:focus-visible { outline-style: solid; outline-color: #fff; box-shadow: 0 0 0 5px var(--accent); }
+
+/* Janela pequena (html[data-compact], compact.js: largura ≤1100px ou altura <640px): abas no lugar da rolagem. */
+.ctab { cursor: pointer; border: 1px solid var(--line); border-radius: 6px; background: var(--input); color: var(--text); padding: 4px 14px; font-size: 12px; }
+.ctab[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+html[data-compact]:not([data-view="live"]) #profTabs { display: flex; }
+html[data-compact] #liveTabs { display: flex; }
+html[data-compact] body > div:first-child { height: 100vh; min-height: 0; overflow: hidden; }
+/* perfil */
+html[data-compact] #profileView { display: block; min-height: 0; overflow: auto; flex: 1 1 0; }
+html[data-compact] #profileView > aside { display: none; height: 100%; border-right: 0; }
+html[data-compact] #profileView > aside #macroList { height: auto; max-height: none; flex: 1 1 0; min-height: 0; }
+html[data-compact][data-ptab="macros"] #profileView > aside { display: flex; }
+html[data-compact][data-ptab="macros"] #profileView > section { display: none; }
+/* Luz: o teclado (preview ao vivo, dá para selecionar teclas e pintar) em cima e os controles embaixo */
+html[data-compact][data-ptab="luz"] #profileView > section > :first-child, html[data-compact][data-ptab="luz"] #actionsPanel { display: none; }
+html[data-compact] #ledControls { display: none; }
+html[data-compact][data-ptab="luz"] #ledControls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 20px; width: 100%; }
+html[data-compact] #actionBar { margin-top: auto; width: 100%; flex-wrap: nowrap; justify-content: flex-end; }
+html[data-compact] #actionBar button { padding-left: 12px; padding-right: 12px; }
+/* Live */
+html[data-compact] #liveMain { flex-direction: column; }
+html[data-compact] [data-split] { display: none; }
+html[data-compact] #livePanelL, html[data-compact] #livePreview, html[data-compact] #livePanelR { display: none; width: 100% !important; flex: 1 1 0; min-height: 0; }
+html[data-compact][data-ltab="gallery"] #livePanelL, html[data-compact][data-ltab="preview"] #livePreview, html[data-compact][data-ltab="edit"] #livePanelR { display: flex; }
+html[data-compact] #liveTimeline { display: none; height: auto !important; flex: 1 1 0; }
+html[data-compact][data-ltab="timeline"] #liveTimeline { display: flex; }
+html[data-compact][data-ltab="timeline"] #liveMain { display: none; }

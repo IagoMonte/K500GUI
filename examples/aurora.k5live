@@ -1,0 +1,30 @@
+{
+  "format": "k500gui-livemode",
+  "version": 1,
+  "name": "Aurora",
+  "fps": 30,
+  "duration": 8,
+  "layers": [
+    {
+      "type": "formula",
+      "name": "ceu",
+      "blend": "over",
+      "opacity": 1,
+      "code": "return [4, 6, 22 + 14 * (1 - row / 4)];"
+    },
+    {
+      "type": "formula",
+      "name": "cortinas",
+      "blend": "add",
+      "opacity": 1,
+      "code": "const px = x * 15; const warp = 0.9 * sin(2 * PI * (px / 15 + t / 8)) + 0.5 * sin(2 * PI * (2 * px / 15 - t / 4));\nconst band = pow(0.5 + 0.5 * sin(2 * PI * (px / 4.2 + warp / 3 - t / 8)), 2.2);\nconst fall = clamp(1.15 - row * 0.28 + 0.25 * sin(2 * PI * (px / 6 + t / 8)));   // mais forte no alto, some para baixo\nconst hue = 150 + 120 * (0.5 + 0.5 * sin(2 * PI * (px / 15 - t / 8)));          // verde -> ciano -> violeta\nreturn hsv(hue, 0.85, clamp(band * fall * 1.15));"
+    },
+    {
+      "type": "formula",
+      "name": "estrelas",
+      "blend": "add",
+      "opacity": 1,
+      "code": "const s = floor(t * 3) % 24; const h = hash(i * 3.7 + s * 1.91); if (h < 0.9) return null; const f = sin(PI * fract(t * 3)); return [150 * f, 160 * f, 200 * f];"
+    }
+  ]
+}
